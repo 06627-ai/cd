@@ -1,0 +1,233 @@
+{
+  "entities": {
+    "SchoolRule": {
+      "title": "SchoolRule",
+      "description": "A school regulation item displayed in the student/parent feed and managed by admins/teachers.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique rule identifier"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["assembly", "uniform", "parent", "prohibited", "mobile"],
+          "description": "Rule category"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Rule title in Thai"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Short summary of the rule"
+        },
+        "points": {
+          "type": "array",
+          "description": "Actionable bullet points (max 20 items)"
+        },
+        "badge": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display context label (e.g., 07.45 น., ม.ต้น)"
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["male", "female", "both"],
+          "description": "Target gender"
+        },
+        "level": {
+          "type": "string",
+          "enum": ["junior", "senior", "both"],
+          "description": "Target grade level"
+        },
+        "statusTag": {
+          "type": "string",
+          "enum": ["allowed", "prohibited", "required", "conditional"],
+          "description": "Semantic status tag"
+        },
+        "order": {
+          "type": "number",
+          "description": "Sort order within category"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of admin who last updated the rule"
+        },
+        "updatedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of admin who last updated"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "title",
+        "summary",
+        "points",
+        "badge",
+        "gender",
+        "level",
+        "statusTag",
+        "order",
+        "updatedBy",
+        "updatedByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "User profile and role assignment for students, parents, teachers, and admins.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "User email (PII)"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "parent", "teacher", "admin"],
+          "description": "User role"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended"],
+          "description": "Account status"
+        },
+        "audienceType": {
+          "type": "string",
+          "enum": ["male", "female", "parent"],
+          "description": "Default view preference"
+        },
+        "gradeLevel": {
+          "type": "string",
+          "enum": ["junior", "senior"],
+          "description": "Grade level preference"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account last update timestamp"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "role",
+        "status",
+        "audienceType",
+        "gradeLevel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminPasscode": {
+      "title": "AdminPasscode",
+      "description": "Personal admin passcode hash required to unlock Admin Studio.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Target admin/teacher UID"
+        },
+        "passcodeHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 hex digest of personal admin passcode"
+        },
+        "hint": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional passcode hint"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of admin who set the passcode"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "uid",
+        "passcodeHash",
+        "hint",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/rules/{ruleId}": {
+      "schema": { "$ref": "#/entities/SchoolRule" },
+      "description": "Published school rules readable by students/parents and editable by active admins/teachers."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User accounts and role profiles isolated per user and manageable by admins."
+    },
+    "/adminPasscodes/{userId}": {
+      "schema": { "$ref": "#/entities/AdminPasscode" },
+      "description": "Personal hashed admin passcodes for teachers and system administrators."
+    }
+  }
+}
